@@ -1,0 +1,544 @@
+\documentclass[11pt,a4paper]{article}
+
+% Compile with XeLaTeX in Overleaf
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{greek}
+\setotherlanguage{english}
+
+% IEEE-like serif typography with Greek support across text and tables
+\setmainfont{Tinos}[
+  UprightFont = *,
+  BoldFont = * Bold,
+  ItalicFont = * Italic,
+  BoldItalicFont = * Bold Italic
+]
+\setsansfont{Tinos}
+\setmonofont{Latin Modern Mono}
+
+\usepackage[a4paper,margin=2.4cm,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+% Restraint IEEE-inspired monochrome/slate palette
+\definecolor{IEEEink}{HTML}{1A1A1A}
+\definecolor{IEEEslate}{HTML}{3B424C}
+\definecolor{IEEEmuted}{HTML}{5B6570}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=IEEEink,
+  urlcolor=IEEEslate,
+  citecolor=IEEEink,
+  pdftitle={Ασφάλεια Κυβερνοφυσικών Συστημάτων},
+  pdfauthor={Ονοματεπώνυμο}
+}
+
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{4pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=2pt,topsep=3pt}
+
+% Running headers and footers (single-column report)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape\textcolor{IEEEmuted}{Ασφάλεια Κυβερνοφυσικών Συστημάτων -- ΤΗΜΜΥ ΑΠΘ}}
+\fancyhead[R]{\footnotesize\scshape\textcolor{IEEEmuted}{Προαιρετική Εργασία}}
+\fancyfoot[L]{\footnotesize\textcolor{IEEEmuted}{Διαχείριση Κινδύνων CPS}}
+\fancyfoot[R]{\footnotesize\textcolor{IEEEmuted}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Roman sections (I., II., ...) and untoned Greek letter subsections (Α., Β., ...)
+\makeatletter
+\newcommand{\greekalpha}[1]{\expandafter\@greekalpha\csname c@#1\endcsname}
+\newcommand{\@greekalpha}[1]{%
+  \ifcase#1\or Α\or Β\or Γ\or Δ\or Ε\or Ζ\or Η\or Θ\or Ι\or Κ\or Λ\or Μ\or
+  Ν\or Ξ\or Ο\or Π\or Ρ\or Σ\or Τ\or Υ\or Φ\or Χ\or Ψ\or Ω\else\@ctrerr\fi
+}
+\makeatother
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\greekalpha{subsection}}
+\renewcommand{\thesubsubsection}{\arabic{subsubsection}}
+
+\titleformat{\section}[block]
+  {\normalfont\normalsize\bfseries\scshape\color{IEEEink}\filcenter}
+  {\thesection.}{0.5em}{}
+
+\titleformat{\subsection}[block]
+  {\normalfont\normalsize\bfseries\itshape\color{IEEEink}}
+  {\thesubsection.}{0.5em}{}
+
+\titleformat{\subsubsection}[runin]
+  {\normalfont\normalsize\itshape\color{IEEEslate}}
+  {\thesubsubsection)}{0.5em}{}[---]
+
+\titlespacing*{\section}{0pt}{14pt plus 4pt minus 2pt}{6pt plus 2pt minus 2pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 3pt minus 2pt}{5pt plus 2pt}
+\titlespacing*{\subsubsection}{0pt}{6pt plus 2pt minus 1pt}{0.5em}
+
+% IEEE-style captions using the same document font family
+\captionsetup{font={small,rm},skip=4pt}
+\captionsetup[table]{
+  name=ΠΙΝΑΚΑΣ,
+  labelsep=period,
+  justification=centering,
+  singlelinecheck=false
+}
+\captionsetup[figure]{
+  labelfont=bf,
+  labelsep=period,
+  name=Σχ.
+}
+
+% Uniform table font and IEEE grid spacing
+\renewcommand{\arraystretch}{1.22}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}p{1.15cm}}
+\newcommand{\placeholder}[1]{\textcolor{IEEEmuted}{\textit{#1}}}
+\newcommand{\tasknote}[1]{%
+  \begin{quote}\small\color{IEEEmuted}#1\end{quote}
+}
+\newcommand{\blankrow}{\placeholder{Συμπληρώστε εδώ}}
+
+% Helper for consistent IEEE table font (Tinos / normalfont small)
+\AtBeginEnvironment{longtable}{\rmfamily\small}
+\AtBeginEnvironment{tabular}{\rmfamily\small}
+
+\begin{document}
+
+% ------------------------------------------------------------------
+% ΕΞΩΦΥΛΛΟ
+% ------------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{1.0cm}
+  {\large\bfseries\scshape Αριστοτέλειο Πανεπιστήμιο Θεσσαλονίκης\par}
+  \vspace{0.25cm}
+  {\normalsize Πολυτεχνική Σχολή\par}
+  {\normalsize Τμήμα Ηλεκτρολόγων Μηχανικών και Μηχανικών Υπολογιστών\par}
+
+  \vspace{2.2cm}
+  % Προαιρετικά: ανέβασε το έμβλημα ως auth-logo.png στο Overleaf
+  % και αφαίρεσε το % από την επόμενη γραμμή.
+  % \includegraphics[width=2.2cm]{auth-logo.png}\par\vspace{1cm}
+
+  {\large\bfseries\scshape\color{IEEEslate} Ασφάλεια Κυβερνοφυσικών Συστημάτων\par}
+  \vspace{0.8cm}
+  {\LARGE\bfseries Προαιρετική Εργασία\par}
+  \vspace{0.5cm}
+  {\large\itshape Διαχείριση κινδύνων σε αυτοματοποιημένο σύστημα άρδευσης θερμοκηπίου\par}
+
+  \vfill
+  \begin{tabular}{>{\bfseries}rl}
+    Ονοματεπώνυμο: & \placeholder{Συμπληρώστε ονοματεπώνυμο}\\[5pt]
+    Αριθμός μητρώου: & \placeholder{Συμπληρώστε Α.Ε.Μ.}\\[5pt]
+    Μάθημα: & Ασφάλεια Κυβερνοφυσικών Συστημάτων\\[5pt]
+    Διδάσκων: & Γ. Καβαλλιεράτος\\[5pt]
+    Ακαδημαϊκό έτος: & 2026--2027
+  \end{tabular}
+
+  \vfill
+  {\large Θεσσαλονίκη, \today\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% ------------------------------------------------------------------
+\section{Εισαγωγή}
+{Η παρούσα εργασία αναφέρεται σε ένα αυτοματοποιήμενο σύστημα άρδευσης , το οποίο αποτελεί χαρακτριστικό παράδειγμα ενός κυβερνοφυσικού συστήματος .Σκοπός μας είναι η εκτίμηση κινδύνου αυτού του συστήματος και η σύσταση κατάλληλων αντίμετρων για την απρόσκοπη λειτουργία του βάσει δοθέντων πρωτοκόλλων και μεθόδων }
+
+\subsection{Πεδίο εφαρμογής και παραδοχές}
+{Η αξιολόγηση καλύπτει τα επιμέρους στοιχεία του συστήματος άρδευσης: τους δύο ασθητήρες,τις βάνες, την κοινή αντλία, το τοπικό ενσύρματο δίκτυο πεδίου, τον τοπικό ελεγκτή άρδευσης, το τοπικό δίκτυο επικοινωνίας, το σημείο απομακρυσμένης πρόσβασης, τον υπολογιστή και την εφαρμογή εποπτείας, καθώς και τα δεδομένα, τις ρυθμίσεις, τους λογαριασμούς χρηστών και τις μεταξύ τους επικοινωνίες. Η εξωτερική παροχή νερούκαι ηλεκτρικής ενέργειας εξετάζονται αποκλειστικά ως εξαρτήσεις λειτουργίας, χωρίς ανάλυση των εξωτερικών δικτύων κοινής ωφέλειας. \\Πέρα από τις παραδοχές της εκφώνησης για την εκπόνηση της εργασίας υιοθετήθηκαν και οι ακόλουθες:\\
+α.Μηχανισμός απομακρυσμένης πρόσβασης: Η απομακρυσμένη εποπτεία και ο χειρισμός από τον υπεύθυνο του θερμοκηπίου πραγματοποιούνται μέσω διαδικτύου προς το σημείο απομακρυσμένης πρόσβασης  το οποίο παρέχει απομακρυσμένη σύνδεση (π.χ. μέσω VPN ή προωθημένης διεπαφής) προς τον υπολογιστή εποπτείας, χωρίς να προϋποτίθενται πρόσθετοι μηχανισμοί πέραν της εισόδου με όνομα χρήστη και κωδικό στην εφαρμογή εποπτείας.\\β.Φυσική πρόσβαση: Το τοπικό περιβάλλον του θερμοκηπίου είναι προσβάσιμο στο εξουσιοδοτημένο προσωπικό λειτουργίας και συντήρησης, χωρίς να θεωρούνται δεδομένα εξειδικευμένα μέτρα φυσικής επιτήρησης.\\γ.\textenglish{Safety}:,Μη αναμενόμενες ενεργοποιήσεις ή αστοχίες εξοπλισμού μπορούν να δημιουργήσουν κινδύνους ηλεκτροπληξίας ή σοβαρού τραυματισμού του προσωπικού.\\δ.Προσωπικό:Το προσωπικό θεωρείται Το προσωπικό λειτουργίας και εποπτείας του θερμοκηπίου δεν διαθέτει εξειδικευμένες γνώσεις ή εκπαίδευση σε θέματα κυβερνοασφάλειας.\\ε.Καλλειέργεια:Έχει σημαντική οικονομική  αξία για την επιχείρηση του θερμοκηπίου, ώστε η υποβάθμισή της (π.χ. λόγω ανεπαρκούς ή υπερβολικής άρδευσης) να συνεπάγεται αξιόλογη έως σοβαρή οικονομική και παραγωγική επίπτωση, ανάλογα με την έκταση και τη διάρκεια του περιστατικού.}
+
+\subsection{Σύντομη περιγραφή του συστήματος}
+Η εγκατάσταση περιλαμβάνει δύο ζώνες καλλιέργειας, αισθητήρες υγρασίας,
+τοπικό ελεγκτή άρδευσης, κοινή αντλία, δύο ηλεκτροβάνες, τοπικό δίκτυο,
+υπολογιστή εποπτείας και σημείο απομακρυσμένης πρόσβασης.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm and 0.65cm,
+  block/.style={draw=IEEEslate, rounded corners=2pt, fill=white,
+    align=center, minimum width=2.45cm, minimum height=0.68cm, font=\footnotesize},
+  link/.style={-{Latex[length=2mm]}, thick, draw=IEEEslate}
+]
+\node[block] (remote) {Απομακρυσμένος\\χρήστης};
+\node[block, right=of remote] (internet) {Διαδίκτυο};
+\node[block, right=of internet] (access) {Σημείο\\απομακρυσμένης πρόσβασης};
+\node[block, below=of access] (supervision) {Υπολογιστής\\εποπτείας};
+\node[block, below=of supervision] (controller) {Τοπικός ελεγκτής\\άρδευσης};
+\node[block, below left=0.55cm and 1.05cm of controller] (sensor1) {Αισθητήρας\\ζώνης 1};
+\node[block, below right=0.55cm and 1.05cm of controller] (sensor2) {Αισθητήρας\\ζώνης 2};
+\node[block, below=of sensor1] (valve1) {Ηλεκτροβάνα\\ζώνης 1};
+\node[block, below=of sensor2] (valve2) {Ηλεκτροβάνα\\ζώνης 2};
+\node[block, below=1.35cm of controller] (pump) {Κοινή αντλία};
+\draw[link] (remote)--(internet);
+\draw[link] (internet)--(access);
+\draw[link] (access)--(supervision);
+\draw[link] (supervision)--(controller);
+\draw[link] (sensor1)--(controller);
+\draw[link] (sensor2)--(controller);
+\draw[link] (controller)--(valve1);
+\draw[link] (controller)--(valve2);
+\draw[link] (controller)--(pump);
+\end{tikzpicture}
+\caption{Απλοποιημένη απεικόνιση των βασικών στοιχείων του συστήματος.}
+\label{fig:system}
+\end{figure}
+
+% ------------------------------------------------------------------
+\section{Task 1 -- Αγαθά}
+{Τα αγαθά που αποτελούν τον παρακάτω πίνακα καλύπτουν τόσο τα φυσικά αγαθά όσο και τα ανθρώπινα αγαθά.Ο πίνακας περιέχει σχεδόν όλα τα αγαθά και τα υφιστάμενα μέτρα προστασίας που τα πλαισιώνουν σύμφωνα με την εκφώνηση.}
+
+\begin{longtable}{|C|p{5.1cm}|p{7.0cm}|}
+\caption{Καταγραφή αγαθών του συστήματος}\label{tab:assets}\\
+\hline
+\textbf{ID} & \textbf{\textit{Περιγραφή αγαθού}} & \textbf{\textit{Υφιστάμενα μέτρα προστασίας}}\\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{\textit{Περιγραφή αγαθού}} & \textbf{\textit{Υφιστάμενα μέτρα προστασίας}}\\
+\hline
+\endhead
+Α1 &  Προσωπικό & Μέγιστος χρόνος συνεχούς ποτίσματος,όταν ο ελεγχτής δεν λαμβάνει νέα μέτρηση από έναν αισθητήρα  διακόπτει το πότισμα της αντίστοιχης ζώνης.Για διακοπή παροχής ηλεκτρικής ενέργειας έχουμε διακοπή ποτίσματος\
+\hline
+
+Α2 & Καλλιέργεια,προϊόντα & Ορισμός κατώτερου και ανώτερου ορίου υγρασίας καθώς και μέγιστου χρόνου συνεχούς ποτίσματος ανά ζώνη.Διακοπή ποτίσματος ζώνης αν χαθούν μετρήσεις αισθητήρα ή αν έχουμε διακοπή παροχής ρεύματος \\
+\hline
+Α3 & Αισθητήρες υγρασίας εδάφους & Τοπική ενσύρματη σύνδεση με τον ελεγκτή,αν ο ελεγκτής δεν λάβει νέα μέτρηση για προκαθορισμένο χρόνο, διακόπτει το πότισμα της ζώνης και καταγράφει σφάλμα.\\
+\hline
+Α4 & Ηλεκτροβάνες(Ενεργοποιητές) & Τοπική ενσύρματη σύνδεση με τον ελεγκτή,κλείνουν αυτόματα σε απώλεια ηλεκτρικής τροφοδοσίας.\\
+\hline
+Α5 & Αντλία νερού & Τοπική ενσύρματη σύνδεση με τον ελεγκτή.Σταματά σε απώλεια ηλεκτρικής τροφοδοσίας και όταν δεν απαιτείται παροχή νερού σε καμία ζώνη.\\
+\hline
+Α6 & Ενσύρματη σύνδεση αισθητήρων-ενεργοποιητών με ελεγχτή & Δεν αναφέρεται κάποιο μέτρο προστασίας.\\
+\hline
+Α7 & Ελεγκτής και \textenglish{firmaware} & Συνεχίζει την αυτόματη λειτουργία με τις τελευταίες αποθηκευμένες ρυθμίσεις σε απώλεια επικοινωνίας με την εφαρμογή· επιβάλλει μέγιστο χρόνο συνεχούς ποτίσματος.\\
+\hline
+Α8 & Δεδομένα/\textenglish{logs} & Η εφαρμογή καταγράφει τις αλλαγές ρυθμίσεων και τις χειροκίνητες εντολές, μαζί με τον 
+λογαριασμό χρήστη και τη χρονική στιγμή εκτέλεσής τους\textenglish{Αccountability}. \\
+\hline
+Α9 & Τοπικό δίκτυο\textenglish{LAN}& Μέτρα προστασίας ενός τυπικού δικτύου επικοινωνίας,δεν αναλύονται στην εκφώνηση περαιτέρω \\
+\hline
+Α10 & Σύστημα επιτήρησης & Απαιτείται όνομα χρήστη και κωδικός πρόσβασης για πρόσβαση στην εφαρμογή\\
+\hline
+Α11 & Υλικολογισμικό συστήματος επιτήρησης  & Ελέγχει την είσοδο χρήστη στην εφαρμογή εποπτείας και καταγράφει τις ενέργειες/ρυθμίσεις\\
+\hline
+Α12 & Σημείο απομακρυσμένης πρόσβασης και Λογισμικό αυτού & Η πρόσβαση στην εφαρμογή εποπτείας απαιτεί όνομα χρήστη και κωδικό πρόσβασης \\
+\hline
+Α13 & Νερό άρδευσης και ηλεκτρική ενέργεια & Περιορισμός μέγιστου χρόνου συνεχούς ποτίσματος ανά ζώνη,αυτόματη διακοπή ποτίσματος στο ανώτερο όριο υγρασίας και απενεργοποίηση της κοινής αντλίας όταν δεν απαιτείται παροχή νερού σε καμία ζώνη,αυτόματη διακοπή ποτίσματος της ζώνης σε περίπτωση έλλειψης μετρήσεων αισθητήρα για προκαθορισμένο χρονικό διάστημα και για διακοπή ηλεκτροδότησης συνεπάγεται και διακοπή ποτίσματος \\
+\hline
+\end{longtable}
+
+% ------------------------------------------------------------------
+\section{Task 2 -- Επιχειρησιακοί στόχοι}
+{Οι επιχειρησιακοί στόχοι αποτυπώνουν όσα πρέπει να επιτυγχάνει το αυτοματοποιημένο σύστημα άρδευσης θερμοκηπίου ώστε η λειτουργία του να είναι αποδοτική, αξιόπιστη και ασφαλής για την καλλιέργεια, τους πόρους και το προσωπικό. Συγκεκριμένα, συνδέουν την ορθή άρδευση και τη διασφάλιση της ποιότητας της καλλιέργειας με την απολύτως απαραίτητη χρήση νερού και ηλεκτρικής ενέργειας, την ασφάλεια του προσωπικού , την απρόσκοπτη και εύχρηστη εποπτεία, τον έλεγχο πρόσβασης με ατομική λογοδοσία\textenglish{Accountability} και την ανθεκτικότητα του συστήματος απέναντι σε αστοχίες ή διακοπές.
+Για κάθε επιχειρησιακό στόχο αντιστοιχίζονται οι στόχοι ασφάλειας που προκύπτουν από την ανάγκη προστασίας των αγαθών του Task 1}
+
+\begin{longtable}{|C|p{6.2cm}|p{6.0cm}|}
+\caption{Επιχειρησιακοί στόχοι και στόχοι ασφάλειας}\label{tab:goals}\\
+\hline
+
+\textbf{ID} & \textbf{\textit{Περιγραφή επιχειρησιακού στόχου}} & \textbf{\textit{Στόχος ασφάλειας}}\\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{\textit{Περιγραφή επιχειρησιακού στόχου}} & \textbf{\textit{Στόχος ασφάλειας}}\\
+\hline
+\endhead
+
+
+ΕΣ1 & Εύρρυθμη άρδευση και διασφάλιση της ποιότητας της καλλιέργειας: Διατήρηση της υγρασίας του εδάφους εντός των ορίων σε κάθε ζώνη ώστε να προστατεύεται η ποιότητα της καλλιέργειας.& Ακεραιότητα και Διαθεσιμότητα των μετρήσεων αισθητήρων, των ρυθμίσεων/λογικής του ελεγκτή, της ενσύρματης σύνδεσης και των ενεργοποιητών/αντλίας \\
+\hline
+ΕΣ2 &  Ασφάλεια προσωπικού (\textenglish{safety}) και προστασία του εξοπλισμού: Διασφάλιση της σωματικής ασφάλειας όσων εργάζονται ή κινούνται στο θερμοκήπιο και αποτροπή φθοράς ή βλάβης σε αντλία, βάνες και υποδομές.& Ακεραιότητα, Διαθεσιμότητα και  Ασφάλεια λειτουργίας (\textenglish{safety} / \textenglish{fail-safe}) του ελεγκτή, της αντλίας, των ηλεκτροβανών και των μηχανισμών διακοπής,όπως χρονομετρητή ποτίσματος,άμεσης διακοπής ποτίσματος \\
+\hline
+ΕΣ3 & Απρόσκοπτη και εύχρηστη τοπική και απομακρυσμένη εποπτεία,δηλαδή παροχή  έγκαιρης και πρακτικής πληροφόρησης και ελέγχου μέσω της εφαρμογής εποπτείας, χωρίς διαρροή δεδομένων σε τρίτους & Διαθεσιμότητα, Χρηστικότητα και Εμπιστευτικότητα του συστήματος επιτήρησης, της απομακρυσμένης πρόσβασης, του τοπικού δικτύου και των δεδομένων/στοιχείων άρδευσης.\\
+\hline
+ΕΣ4 & Έλεγχος πρόσβασης και ατομική λογοδοσία: Πρόσβαση στο σύστημα μόνο σε εξουσιοδοτημένο προσωπικό, ατομικοί λογαριασμοί χρηστών και δυνατότητα απόδοσης κάθε ενέργειας ή αλλαγής ρυθμίσεων σε συγκεκριμένο άτομο.& Αυθεντικοποίηση, Εξουσιοδότηση και Μη Αποποίηση στους λογαριασμούς της εφαρμογής εποπτείας και Ακεραιότητα των αρχείων καταγραφής (\textenglish{logs}).\\
+\hline
+ΕΣ5 & Ανθεκτικότητα του συστήματος  σε σφάλματα και διακοπές: Διατήρηση κρίσιμων λειτουργιών ή ασφαλής μετάβαση σε ελεγχόμενη κατάσταση υποβάθμισης του συστήματος σε απώλεια επικοινωνίας, καθυστέρηση/έλλειψη μετρήσεων αισθητήρα ή διακοπή ηλεκτρικής τροφοδοσίας.&  Ανθεκτικότητα  των αισθητήρων, της αντλίας, της ενσύρματης σύνδεσης, του τοπικού δικτύου, του ελεγκτή, της επιτήρησης και της απομακρυσμένης πρόσβασης.\\
+\hline
+ΕΣ6 & Απολύτως απαραίτητη χρήση νερού και ρεύματος,περιορισμός της παροχής νερού και της λειτουργίας της αντλίας/βανών στο απολύτως αναγκαίο (τήρηση ορίων υγρασίας, μέγιστου χρόνου ποτίσματος και απενεργοποίηση όταν δεν υπάρχει ανάγκη άρδευσης)..&  Ακεραιότητα και  ασφαλής λειτουργία  των ορίων/χρονοδιακοπτών, των μετρήσεων, των εντολών ελέγχου και της κατάστασης αντλίας/βανών.\\
+\hline
+
+\end{longtable}
+
+% ------------------------------------------------------------------
+\section{Task 3 -- Ανεπιθύμητα επιχειρησιακά αποτελέσματα}
+{Καταγραφή των ανεπιθύμητων επιχειρησιακών αποτελεσμάτων σε πείπτωση μη επίτευξης των στόχων του παραπάνω πίνακα.Οι  συνέπειες αποτυπώνονται σε επιχειρησιακό επίπεδο ως απόρροια των καταγεγραμμένων επιχειρησιαών στόχων του πίνακα 2}
+
+\begin{longtable}{|C|p{7.0cm}|p{5.2cm}|}
+\caption{Ανεπιθύμητα επιχειρησιακά αποτελέσματα}\label{tab:outcomes}\\
+\hline
+\textbf{ID} & \textbf{\textit{Περιγραφή και επίδραση}} & \textbf{\textit{Σχετικός επιχειρησιακός στόχος}}\\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{\textit{Περιγραφή και επίδραση}} & \textbf{\textit{Σχετικός επιχειρησιακός στόχος}}\\
+\hline
+\endhead
+
+ΑΕΠ1 & Υποβάθμιση ποιότητας ή καταστροφή της καλλιέργειας που μπορεί να προκαλέσει απώλεια παραγωγής και οικονομική ζημία λόγω ανεπαρκούς άρδευσης (λειψυδρία/ξηρασία φυτών) ή υπερβολικού ποτίσματος (υπεράρδευση). & ΕΣ1\\
+\hline
+ΑΕΠ2 & Αδικαιολόγητη σπατάλη νερού και ηλεκτρικής ενέργειας οδηγεί σε αυυξημένο λειτουργικό κόστος και εξάντληση αποθεμάτων νερού λόγω άσκοπης  ή λανθασμένα χρονισμένης λειτουργίας της αντλίας και των ηλεκτροβανών.& ΕΣ6\\
+\hline
+ΑΕΠ3 &Τραυματισμός προσωπικού (\textenglish{safety}) ή φθορά εξοπλισμού,καθώς υπάρχει κίνδυνος ατυχήματος στον χώρο του θερμοκηπίου (π.χ. από υψηλή πίεση νερού, ολίσθηση ή ηλεκτρολογική/μηχανική δυσλειτουργία) και πρόκληση βλαβών σε αντλία, ηλεκτροβάνες ή ελεγκτή.& ΕΣ2\\
+\hline
+ΑΕΠ4 & Απώλεια αξιόπιστου ελέγχου και εσφαλμένη λειτουργία άρδευσης λόγω λανθασμένη συμπεριφορά του ελεγκτή άρδευσης (π.χ. εκτέλεση μη εξουσιοδοτημένων ενεργειών, λανθασμένες ρυθμίσεις ορίων) εξαιτίας  (\textenglish{spoofing}), μη εξουσιοδοτημένης αναβάθμισης προνομίων ή αλλοίωσης δεδομένων..& ΕΣ2,ΕΣ1,ΕΣ4,ΕΣ3,ΕΣ6\\
+\hline
+ΑΕΠ5 & Αδυναμία τοπικής και απομακρυσμένης εποπτείας και χειρισμού δηλαδή,απώλεια εικόνας της κατάστασης του θερμοκηπίου και αδυναμία έγκαιρης ανθρώπινης παρέμβασης όταν το σύστημα επιτήρησης τεθεί εκτός λειτουργίας ή διακοπεί η επικοινωνία μέσω τοπικού δικτύου, ενσύρματης σύνδεσης πεδίου ή απομακρυσμένης πρόσβασης& ΕΣ2,ΕΣ1,ΕΣ4,ΕΣ3,ΕΣ6\\
+\hline
+ΑΕΠ6 & Διαρροή επιχειρησιακών δεδομένων και αδυναμία λογοδοσίας: Έκθεση ευαίσθητων στοιχείων άρδευσης, μετρήσεων και ρυθμίσεων σε μη εξουσιοδοτημένους τρίτους, καθώς και αδυναμία απόδοσης ενεργειών σε συγκεκριμένο χρήστη λόγω παραποίησης ή απώλειας (\textenglish{logs}).& ΕΣ4\\
+\hline
+ΑΕΠ7 &Ολική ή υποβάθμιση λειτουργίας του συστήματος άρδευσης λόγω αστοχίας εξοπλισμού,για τον οποιοδήποτε λόγο (απουσία ανθεκτικότητας): Αδυναμία συνέχισης της αυτόματης άρδευσης όταν αστοχήσει κρίσιμο στοιχείο χωρίς εφεδρεία , οδηγώντας σε παρατεταμένη παύση ποτίσματος ή την υπεράδρευση μέχρι την επιτόπια αποκατάσταση..& ΕΣ5\\
+\hline
+
+\end{longtable}
+
+% ------------------------------------------------------------------
+\section{Task 4 -- Ενδιαφερόμενα μέρη και περιπτώσεις χρήσης}
+\tasknote{Προσδιορίστε τουλάχιστον τρία ενδιαφερόμενα μέρη. Για καθένα αιτιολογήστε
+τη συμμετοχή του, περιγράψτε τον τρόπο εμπλοκής και συνδέστε το με περιπτώσεις χρήσης.}
+
+\begin{longtable}{|p{2.7cm}|p{3.5cm}|p{3.6cm}|p{3.4cm}|}
+\caption{Ενδιαφερόμενα μέρη}\label{tab:stakeholders}\\
+\hline
+\textbf{\textit{Μέρος}} & \textbf{\textit{Γιατί συμμετέχει}} & \textbf{\textit{Τρόπος εμπλοκής}} & \textbf{\textit{Περιπτώσεις χρήσης}}\\
+\hline
+\endfirsthead
+\hline
+\textbf{\textit{Μέρος}} & \textbf{\textit{Γιατί συμμετέχει}} & \textbf{\textit{Τρόπος εμπλοκής}} & \textbf{\textit{Περιπτώσεις χρήσης}}\\
+\hline
+\endhead
+\blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+\blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+\blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+\end{longtable}
+
+\subsection{Περιπτώσεις χρήσης}
+\placeholder{Περιγράψτε συνοπτικά τις βασικές λειτουργίες που εκτελούν οι χρήστες
+μέσω της εφαρμογής εποπτείας και του ελεγκτή. Το διάγραμμα περιπτώσεων χρήσης
+είναι προαιρετικό σύμφωνα με την εκφώνηση.}
+
+% ------------------------------------------------------------------
+\section{Task 5 -- Φορείς απειλών}
+\tasknote{Αναγνωρίστε τους σημαντικότερους φορείς ή πηγές απειλών και σχολιάστε
+σύντομα τον καθένα. Μπορεί να περιλαμβάνονται κακόβουλοι χρήστες, εργαζόμενοι,
+εξωτερικοί συνεργάτες, αστοχίες, τεχνικές βλάβες, φυσικά φαινόμενα ή διακοπές υπηρεσιών.}
+
+\begin{longtable}{|p{4.0cm}|p{9.2cm}|}
+\caption{Φορείς και πηγές απειλών}\label{tab:threatagents}\\
+\hline
+\textbf{\textit{Φορέας/πηγή απειλής}} & \textbf{\textit{Σύντομος σχολιασμός}}\\
+\hline
+\endfirsthead
+\hline
+\textbf{\textit{Φορέας/πηγή απειλής}} & \textbf{\textit{Σύντομος σχολιασμός}}\\
+\hline
+\endhead
+\blankrow & \blankrow\\
+\hline
+\blankrow & \blankrow\\
+\hline
+\blankrow & \blankrow\\
+\hline
+\blankrow & \blankrow\\
+\hline
+\end{longtable}
+
+% ------------------------------------------------------------------
+\section{Task 6 -- Μοντελοποίηση απειλών}
+\tasknote{Περιγράψτε τουλάχιστον πέντε διακριτά σενάρια απειλών. Για κάθε σενάριο
+αναφέρετε φορέα/πηγή, απειλή και επηρεαζόμενα αγαθά, ευπάθειες, κατηγορία STRIDE
+και την κανονική λειτουργία ή περίπτωση χρήσης που επηρεάζεται.}
+
+\begin{longtable}{|C|p{2.0cm}|p{2.7cm}|p{2.5cm}|p{2.1cm}|p{2.1cm}|}
+\caption{Μοντελοποίηση απειλών}\label{tab:threats}\\
+\hline
+\textbf{ID} & \textbf{\textit{Φορέας/πηγή}} & \textbf{\textit{Σενάριο απειλής και αγαθά}} &
+\textbf{\textit{Ευπάθεια}} & \textbf{\textit{STRIDE}} & \textbf{\textit{Λειτουργία που επηρεάζεται}}\\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{\textit{Φορέας/πηγή}} & \textbf{\textit{Σενάριο απειλής και αγαθά}} &
+\textbf{\textit{Ευπάθεια}} & \textbf{\textit{STRIDE}} & \textbf{\textit{Λειτουργία που επηρεάζεται}}\\
+\hline
+\endhead
+ΑΠ1 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+ΑΠ2 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+ΑΠ3 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+ΑΠ4 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+ΑΠ5 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+\end{longtable}
+
+\subsection{Κατηγορίες STRIDE}
+\begin{itemize}
+  \item \textbf{S -- Spoofing:} Πλαστοπροσωπία.
+  \item \textbf{T -- Tampering:} Παραποίηση δεδομένων ή συστημάτων.
+  \item \textbf{R -- Repudiation:} Αποποίηση ενεργειών.
+  \item \textbf{I -- Information Disclosure:} Αποκάλυψη πληροφοριών.
+  \item \textbf{D -- Denial of Service:} Άρνηση παροχής υπηρεσίας.
+  \item \textbf{E -- Elevation of Privilege:} Κλιμάκωση προνομίων.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Task 7 -- Τεχνικοί κίνδυνοι}
+\tasknote{Με βάση τα σενάρια του Task 6, αναγνωρίστε και αξιολογήστε τουλάχιστον
+πέντε τεχνικούς κινδύνους. Για καθέναν εκτιμήστε πιθανότητα, επίπτωση και συνολικό
+επίπεδο κινδύνου και συνδέστε τον με σχετικό ανεπιθύμητο αποτέλεσμα και απειλή.}
+
+\begin{longtable}{|C|p{3.0cm}|p{1.7cm}|p{1.7cm}|p{1.8cm}|p{2.0cm}|p{1.5cm}|}
+\caption{Τεχνικοί κίνδυνοι}\label{tab:technicalrisks}\\
+\hline
+\textbf{ID} & \textbf{\textit{Περιγραφή κινδύνου}} & \textbf{\textit{Πιθανότητα}} &
+\textbf{\textit{Επίπτωση}} & \textbf{\textit{Επίπεδο κινδύνου}} &
+\textbf{\textit{Σχετικό ΑΕΠ}} & \textbf{\textit{Απειλή ID}}\\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{\textit{Περιγραφή κινδύνου}} & \textbf{\textit{Πιθανότητα}} &
+\textbf{\textit{Επίπτωση}} & \textbf{\textit{Επίπεδο κινδύνου}} &
+\textbf{\textit{Σχετικό ΑΕΠ}} & \textbf{\textit{Απειλή ID}}\\
+\hline
+\endhead
+ΤΚ1 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+ΤΚ2 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+ΤΚ3 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+ΤΚ4 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+ΤΚ5 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+\end{longtable}
+
+% ------------------------------------------------------------------
+\section{Task 8 -- Αξιολόγηση κινδύνων}
+\tasknote{Ομαδοποιήστε συναφείς κινδύνους, όπου αυτό διευκολύνει την αντιμετώπισή τους,
+και καθορίστε ποιοι απαιτούν αντιμετώπιση κατά προτεραιότητα.}
+
+\begin{longtable}{|C|p{7.0cm}|p{3.5cm}|}
+\caption{Αξιολόγηση και προτεραιοποίηση κινδύνων}\label{tab:riskassessment}\\
+\hline
+\textbf{ID} & \textbf{\textit{Περιγραφή αξιολόγησης/ομαδοποίησης}} & \textbf{\textit{Προτεραιότητα}}\\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{\textit{Περιγραφή αξιολόγησης/ομαδοποίησης}} & \textbf{\textit{Προτεραιότητα}}\\
+\hline
+\endhead
+ΤΚ1 & \blankrow & \blankrow\\
+\hline
+ΤΚ2 & \blankrow & \blankrow\\
+\hline
+ΤΚ3 & \blankrow & \blankrow\\
+\hline
+ΤΚ4 & \blankrow & \blankrow\\
+\hline
+ΤΚ5 & \blankrow & \blankrow\\
+\hline
+\end{longtable}
+
+\subsection{Κλίμακα και πίνακας κινδύνων}
+Η εκτίμηση βασίζεται στην κλίμακα πιθανότητας και συνεπειών της εκφώνησης,
+με επίπεδα από 1 (πολύ χαμηλό) έως 5 (πολύ υψηλό). Ο συνολικός χαρακτηρισμός
+προκύπτει από τον συνδυασμό πιθανότητας και επίπτωσης στον πίνακα κινδύνων
+της εκφώνησης.
+
+\begin{table}[H]
+\centering
+\caption{Κενός πίνακας καταγραφής πιθανότητας και επίπτωσης}
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{\textit{Πιθανότητα / Επίπτωση}} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5}\\
+\hline
+5 & & & & &\\
+\hline
+4 & & & & &\\
+\hline
+3 & & & & &\\
+\hline
+2 & & & & &\\
+\hline
+1 & & & & &\\
+\hline
+\end{tabular}
+\end{table}
+\placeholder{Συμπληρώστε ή αναπαραγάγετε τον χρωματικό πίνακα της εκφώνησης,
+αν κρίνετε ότι διευκολύνει την παρουσίαση.}
+
+% ------------------------------------------------------------------
+\section{Task 9 -- Αντιμετώπιση κινδύνων}
+\tasknote{Για κάθε τεχνικό κίνδυνο καταγράψτε το αρχικό επίπεδο, προτείνετε μέτρα
+αντιμετώπισης, επανεκτιμήστε πιθανότητα και επίπτωση μετά τα μέτρα και προσδιορίστε
+τον υπολειπόμενο κίνδυνο.}
+
+\begin{longtable}{|C|p{2.2cm}|p{1.8cm}|p{3.4cm}|p{1.5cm}|p{1.5cm}|p{2.0cm}|}
+\caption{Μέτρα αντιμετώπισης και υπολειπόμενος κίνδυνος}\label{tab:treatment}\\
+\hline
+\textbf{ID} & \textbf{\textit{Περιγραφή κινδύνου}} & \textbf{\textit{Αρχικός κίνδυνος}} &
+\textbf{\textit{Μέτρα αντιμετώπισης}} & \textbf{\textit{Πιθανότητα μετά}} &
+\textbf{\textit{Επίπτωση μετά}} & \textbf{\textit{Υπολειπόμενος κίνδυνος}}\\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{\textit{Περιγραφή κινδύνου}} & \textbf{\textit{Αρχικός κίνδυνος}} &
+\textbf{\textit{Μέτρα αντιμετώπισης}} & \textbf{\textit{Πιθανότητα μετά}} &
+\textbf{\textit{Επίπτωση μετά}} & \textbf{\textit{Υπολειπόμενος κίνδυνος}}\\
+\hline
+\endhead
+ΤΚ1 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+ΤΚ2 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+ΤΚ3 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+ΤΚ4 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+ΤΚ5 & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow & \blankrow\\
+\hline
+\end{longtable}
+
+% ------------------------------------------------------------------
+\section{Συμπεράσματα}
+\placeholder{Συνοψίστε τα σημαντικότερα ευρήματα της ανάλυσης, τους κινδύνους
+υψηλότερης προτεραιότητας και τη σημασία των προτεινόμενων μέτρων για την ασφαλή
+και αξιόπιστη λειτουργία του συστήματος.}
+
+\section*{Βιβλιογραφία}
+\addcontentsline{toc}{section}{Βιβλιογραφία}
+\begin{enumerate}
+  \item Καβαλλιεράτος, Γ., \textit{Ασφάλεια Κυβερνοφυσικών Συστημάτων -- Προαιρετική Εργασία}, ΤΗΜΜΥ, ΑΠΘ, 2026.
+  \item NIST, \textit{Guide for Conducting Risk Assessments}, Special Publication 800-30, Revision 1, 2012. \url{https://csrc.nist.gov/pubs/sp/800/30/r1/final}
+  \item \placeholder{Προσθέστε τυχόν πρόσθετες πηγές που χρησιμοποιήθηκαν.}
+\end{enumerate}
+
+\end{document}
